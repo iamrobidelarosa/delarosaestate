@@ -2,7 +2,7 @@
 
 The repository-root `netlify.toml` builds only the Jewel Mae invitation. The
 build script publishes the invitation as both `index.html` and
-`jewel-mae-eighteen.html`, along with its `jewel-mae-assets` photo folder;
+`jewel-mae-eighteen.html`, along with its `jewel-mae-asset` photo folder;
 other dashboard files are not included in the published site.
 
 In Netlify site settings, add `JM18_GOOGLE_SCRIPT_URL` with the deployed Apps

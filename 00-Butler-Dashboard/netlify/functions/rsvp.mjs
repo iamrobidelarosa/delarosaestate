@@ -4,10 +4,6 @@ const RSVP_TIMEOUT_MS = 20_000;
 
 const validAttendance = new Set(["Joyfully Accepts", "Regretfully Declines"]);
 const validGuestCounts = new Set(["1", "2", "3", "4"]);
-const validSwimmingResponses = new Set([
-  "Yes, bringing swimwear!",
-  "No, main program only",
-]);
 
 function jsonResponse(statusCode, payload) {
   return {
@@ -100,7 +96,6 @@ export const handler = async (event) => {
   const name = payload.name;
   const attendance = payload.attendance;
   const guests = payload.guests;
-  const swimming = payload.swimming;
   const message = payload.message ?? "";
 
   if (typeof name !== "string" || !name.trim() || name.trim().length > 200) {
@@ -111,9 +106,6 @@ export const handler = async (event) => {
   }
   if (typeof guests !== "string" || !validGuestCounts.has(guests)) {
     return jsonResponse(400, { error: "Choose a valid guest count." });
-  }
-  if (typeof swimming !== "string" || !validSwimmingResponses.has(swimming)) {
-    return jsonResponse(400, { error: "Choose a valid swimming response." });
   }
   if (typeof message !== "string" || message.length > MAX_MESSAGE_LENGTH) {
     return jsonResponse(400, { error: "The guest names field is too long." });
@@ -137,8 +129,7 @@ export const handler = async (event) => {
         name: name.trim(),
         attendance,
         guests,
-        swimming,
-        message: message.trim(),
+        message: message.trim() || "—",
       }),
       signal: controller.signal,
     });
