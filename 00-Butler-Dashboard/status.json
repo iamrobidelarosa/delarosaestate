@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-11-30T02:48:43-05:00",
+  "updated_at": "2026-11-30T02:55:00-05:00",
   "note": "Estate server is running on http://localhost:8080 with OllamaLocalBridge (qwen3.5:latest via /api/chat).",
   "agents": {
     "mooji": {
       "name": "Mooji",
       "role": "Main Butler & Chief of Staff",
       "status": "idle",
-      "last_task": "Fixed missing Jewel Mae invitation photos by aligning image paths with the asset folder",
+      "last_task": "Added falling petals and a slow smoky curtain reveal for the invitation opening",
       "last_note": "[[00-Butler-Dashboard/jewel-mae-eighteen]]",
-      "timestamp": "2026-11-30T02:48:43-05:00"
+      "timestamp": "2026-11-30T02:55:00-05:00"
     },
     "cook": {
       "name": "Remy",
