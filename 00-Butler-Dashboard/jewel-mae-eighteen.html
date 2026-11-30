@@ -1044,21 +1044,41 @@
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Sending RSVP...';
 
       try {
+        if (window.location.protocol === "file:") {
+          throw new Error("RSVP submissions work on the hosted invitation, not when opened as a local file.");
+        }
         const response = await fetch("/api/rsvp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.toLowerCase().includes("application/json")) {
+          throw new Error("The RSVP service returned an unexpected response. Please contact the host.");
+        }
         const result = await response.json();
         if (!response.ok) {
-          throw new Error(result.error || "RSVP submission failed.");
+          const message = result && typeof result.error === "string"
+            ? result.error
+            : `RSVP submission failed (${response.status}).`;
+          throw new Error(message);
+        }
+        if (!result || result.status !== "success") {
+          const message = result && typeof result.error === "string"
+            ? result.error
+            : "The RSVP service could not confirm your response. Please contact the host.";
+          throw new Error(message);
         }
         localStorage.setItem(RSVP_SUBMITTED_KEY, "true");
         form.classList.add("hidden");
         document.getElementById("rsvp-confirmation").classList.remove("hidden");
       } catch (error) {
         console.error("RSVP submission failed:", error);
-        errorBox.textContent = "We couldn't submit your RSVP. Please try again later.";
+        errorBox.textContent = error instanceof TypeError
+          ? "We couldn't reach the RSVP service. Please check your connection and try again."
+          : error instanceof Error
+            ? error.message
+            : "The RSVP service returned an unexpected error. Please contact the host.";
         errorBox.classList.remove("hidden");
       } finally {
         submitBtn.disabled = false;

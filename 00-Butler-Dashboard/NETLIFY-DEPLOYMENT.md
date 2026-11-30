@@ -12,3 +12,10 @@ In the Apps Script project's Script Properties, set `RSVP_SPREADSHEET_ID` to
 the spreadsheet ID; do not commit that ID. The Web App must run as the sheet
 owner and allow anonymous submissions. Guests submit through the Netlify
 Function at `/api/rsvp`, not directly to the spreadsheet.
+
+The Apps Script handler accepts the current RSVP fields without a swimming
+selection and preserves existing `RSVP Details` sheets that still have the
+old `After Party Swimming` column. After changing the handler, update the
+existing Apps Script deployment to a new version. If you create a new
+deployment instead, update `JM18_GOOGLE_SCRIPT_URL` in Netlify to its `/exec`
+URL and redeploy the site.

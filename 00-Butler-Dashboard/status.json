@@ -1,14 +1,15 @@
 {
-  "updated_at": "2026-11-30T02:55:00-05:00",
+  "updated_at": "2026-11-30T03:10:25-05:00",
   "note": "Estate server is running on http://localhost:8080 with OllamaLocalBridge (qwen3.5:latest via /api/chat).",
   "agents": {
     "mooji": {
       "name": "Mooji",
       "role": "Main Butler & Chief of Staff",
       "status": "idle",
-      "last_task": "Added falling petals and a slow smoky curtain reveal for the invitation opening",
-      "last_note": "[[00-Butler-Dashboard/jewel-mae-eighteen]]",
-      "timestamp": "2026-11-30T02:55:00-05:00"
+      "status": "waiting",
+      "last_task": "Updated RSVP Apps Script for no-swimming submissions and legacy sheet compatibility; awaiting deployment",
+      "last_note": "[[00-Butler-Dashboard/jewel-mae-rsvp]]",
+      "timestamp": "2026-11-30T03:10:25-05:00"
     },
     "cook": {
       "name": "Remy",

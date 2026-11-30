@@ -7,7 +7,6 @@ import { handler } from "../netlify/functions/rsvp.mjs";
 const VALID_SUMMARY = {
   attendance: "Joyfully Accepts",
   guests: "2",
-  swimming: "Yes, bringing swimwear!",
 };
 
 const VALID_RSVP = {
@@ -198,14 +197,13 @@ test("RSVP preserves Sheet1 and writes summary and per-response details to separ
     harness.getOriginalSheetSnapshot(),
   );
   assert.deepEqual(harness.getSummarySheet().values[0], ["Metric", "Count"]);
-  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2, 2]);
+  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2]);
   assert.deepEqual(harness.getDetailsSheet().values[0], [
     "Timestamp",
     "Attendee Name",
     "Attendance Status",
     "Guest Count",
     "Other Guest Names",
-    "After Party Swimming",
   ]);
   assert.ok(harness.getDetailsSheet().values[1][0]);
   assert.deepEqual(harness.getDetailsSheet().values[1].slice(1), [
@@ -213,12 +211,11 @@ test("RSVP preserves Sheet1 and writes summary and per-response details to separ
     VALID_RSVP.attendance,
     VALID_RSVP.guests,
     VALID_RSVP.message,
-    VALID_RSVP.swimming,
   ]);
 
   const rejected = submit(context, { ...VALID_RSVP, unexpected: true });
   assert.equal(JSON.parse(rejected.body).status, "error");
-  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2, 2]);
+  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2]);
   assert.equal(harness.getDetailsSheet().values.length, 2);
 });
 
@@ -235,14 +232,13 @@ test("RSVP stores formula-like names and guest details as literal text", () => {
   assert.equal(harness.getDetailsSheet().values[1][4], "'" + payload.message);
 });
 
-test("RSVP initializes an empty summary tab and updates its aggregates", () => {
+test("RSVP initializes an empty summary tab and updates no-swimming aggregates", () => {
   const harness = createAppsScriptHarness([[""]]);
   submit(harness.context, VALID_RSVP);
   submit(harness.context, {
     name: "Attendee Two",
     attendance: "Regretfully Declines",
     guests: "1",
-    swimming: "No, main program only",
     message: "",
   });
 
@@ -250,20 +246,42 @@ test("RSVP initializes an empty summary tab and updates its aggregates", () => {
     harness.getSummarySheet().values[0],
     ["Metric", "Count"],
   );
-  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [2, 1, 1, 2, 2]);
+  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [2, 1, 1, 2]);
   assert.equal(
     JSON.stringify(harness.getOriginalSheet().values),
     harness.getOriginalSheetSnapshot(),
   );
 });
 
-test("RSVP accepts the previous aggregate-only payload during deployment", () => {
+test("RSVP accepts an aggregate-only payload without swimming", () => {
   const harness = createAppsScriptHarness();
   const response = submit(harness.context, VALID_SUMMARY);
 
   assert.equal(JSON.parse(response.body).status, "success");
-  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2, 2]);
+  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2]);
   assert.equal(harness.getDetailsSheet(), null);
+});
+
+test("RSVP accepts legacy submissions and preserves the old details column", () => {
+  const legacyDetailsHeaders = [
+    "Timestamp",
+    "Attendee Name",
+    "Attendance Status",
+    "Guest Count",
+    "Other Guest Names",
+    "After Party Swimming",
+  ];
+  const harness = createAppsScriptHarness(undefined, [legacyDetailsHeaders]);
+  const response = submit(harness.context, {
+    ...VALID_RSVP,
+    swimming: "Yes, bringing swimwear!",
+  });
+
+  assert.equal(JSON.parse(response.body).status, "success");
+  assert.deepEqual(harness.getDetailsSheet().values[0], legacyDetailsHeaders);
+  assert.equal(harness.getDetailsSheet().values[1].length, 6);
+  assert.equal(harness.getDetailsSheet().values[1][5], "");
+  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2]);
 });
 
 test("RSVP fails closed on unexpected summary tab contents", () => {
