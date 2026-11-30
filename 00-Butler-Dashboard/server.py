@@ -80,82 +80,76 @@ def load_agent_prompt(agent_id):
 class OllamaLocalBridge:
     """Local bridge using Ollama for LLM inference without Copilot auth."""
 
-    def __init__(self, base_url="http://localhost:11434", model="llama3.2"):
-        self._base_url = base_url
-        self._model = model
-        self._session = None
-        logging.info("OllamaLocalBridge initialized with model=%s", model)
+    PREFERRED_MODELS = ("llama3.2", "llama3.2:latest", "qwen3.5:latest", "llama2:latest")
 
-    def _ensure_session(self):
-        if self._session is None:
-            import requests
-            try:
-                from requests.adapters import HTTPAdapter
-                from urllib3.util.retry import Retry
+    def __init__(self, base_url="http://localhost:11434", model=None):
+        self._base_url = base_url.rstrip("/")
+        self._model = self._resolve_model(model)
+        logging.info("OllamaLocalBridge initialized with model=%s", self._model)
 
-                retry_strategy = Retry(
-                    total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504],
-                )
-                adapter = HTTPAdapter(max_retries=retry_strategy)
-
-                self._session = requests.Session()
-                self._session.mount("http://", adapter)
-                self._session.mount("https://", adapter)
-            except ImportError:
-                logging.warning("requests not installed; will use urllib3")
+    def _resolve_model(self, requested_model):
+        if requested_model:
+            return requested_model
+        env_model = os.environ.get("OLLAMA_MODEL", "").strip()
+        if env_model:
+            return env_model
+        try:
+            with urlopen(f"{self._base_url}/api/tags", timeout=3) as resp:
+                if resp.status == 200:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    installed = [
+                        entry.get("name")
+                        for entry in data.get("models", [])
+                        if isinstance(entry, dict) and entry.get("name")
+                    ]
+                    for candidate in self.PREFERRED_MODELS:
+                        if candidate in installed:
+                            return candidate
+                    if installed:
+                        return installed[0]
+        except Exception as error:
+            logging.warning("Could not query Ollama models (%s); using default.", type(error).__name__)
+        return "qwen3.5:latest"
 
     def _reply(self, agent_id, prompt):
-        self._ensure_session()
-        system_prompt = f"""You are {agent_id}, a specialized AI assistant. Keep responses concise and focused. Here is your profile:
-
-{load_agent_prompt(agent_id)}
-"""
-        
+        system_prompt = (
+            f"You are {agent_id}, a specialized AI assistant. "
+            "Keep responses concise and focused. Here is your profile:\n\n"
+            f"{load_agent_prompt(agent_id)}\n"
+        )
         payload = {
             "model": self._model,
             "messages": [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": prompt}
+                {"role": "user", "content": prompt},
             ],
             "stream": False,
-            "options": {"temperature": 0.7}
+            "options": {"temperature": 0.7},
         }
+        if "qwen3" in self._model.lower():
+            payload["think"] = False
 
-        try:
-            response = self._session.post(
-                f"{self._base_url}/api/generate",
-                json=payload,
-                timeout=120
-            )
-            if response.status_code == 200:
-                data = response.json()
-                content = data.get("response", "No response generated.")
-                return content.strip() if content else "Sorry, I couldn't generate a response."
-            
-            self._send_error(
-                f"Ollama request failed with status {response.status_code}: {response.text[:200]}"
-            )
-        except Exception as e:
-            logging.error("Ollama inference failed: %s", type(e).__name__)
+        req = Request(
+            f"{self._base_url}/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req, timeout=RESPONSE_TIMEOUT_SECONDS) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
 
-        return "Local model (Ollama) is running or responding with errors. Try restarting it, or check that llama3.2 (or another model) is loaded at http://localhost:11434"
+        message = data.get("message") if isinstance(data, dict) else None
+        content = message.get("content", "") if isinstance(message, dict) else ""
+        if not content and isinstance(data, dict):
+            content = data.get("response", "")
+        content = content.strip() if isinstance(content, str) else ""
+        return content or "Sorry, I couldn't generate a response."
 
     def reply(self, agent_id, prompt):
-        try:
-            return self._reply(agent_id, prompt)
-        except TimeoutError:
-            raise
-        except Exception as error:
-            logging.error(
-                "Local model request failed for agent=%s (%s).",
-                agent_id,
-                type(error).__name__,
-            )
-            return f"Sorry ({type(error).__name__}): {str(error)[:500]}"
+        return self._reply(agent_id, prompt)
 
     def close(self):
-        if self._session:
-            self._session.close()
+        pass
 
 
 class EstateRequestHandler(SimpleHTTPRequestHandler):
