@@ -134,8 +134,18 @@ export const handler = async (event) => {
       signal: controller.signal,
     });
     const result = await response.json();
-    if (!response.ok || !result || result.status !== "success") {
+    if (!result || result.status !== "success") {
+      console.error("Google Apps Script did not confirm the RSVP.", {
+        httpStatus: response.status,
+        applicationStatus: result?.status ?? null,
+      });
       throw new Error("Google Apps Script did not confirm the RSVP.");
+    }
+
+    if (!response.ok) {
+      console.warn("Google Apps Script confirmed the RSVP with a non-success HTTP status.", {
+        httpStatus: response.status,
+      });
     }
 
     return jsonResponse(200, { status: "success" });

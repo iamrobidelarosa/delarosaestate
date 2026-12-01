@@ -192,6 +192,75 @@ test("Netlify forwards the attendee and guest details required by the RSVP sheet
   }
 });
 
+test("Netlify trusts an explicit Apps Script success response despite a non-2xx HTTP status", async () => {
+  const previousFetch = globalThis.fetch;
+  const previousUrl = process.env.JM18_GOOGLE_SCRIPT_URL;
+
+  process.env.JM18_GOOGLE_SCRIPT_URL =
+    "https://script.google.com/macros/s/test/exec";
+  globalThis.fetch = async () => ({
+    ok: false,
+    status: 302,
+    json: async () => ({ status: "success" }),
+  });
+
+  try {
+    const response = await handler({
+      httpMethod: "POST",
+      headers: {
+        origin: "https://invitation.example",
+        host: "invitation.example",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(VALID_RSVP),
+    });
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(JSON.parse(response.body), { status: "success" });
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousUrl === undefined) {
+      delete process.env.JM18_GOOGLE_SCRIPT_URL;
+    } else {
+      process.env.JM18_GOOGLE_SCRIPT_URL = previousUrl;
+    }
+  }
+});
+
+test("Netlify rejects an Apps Script error response even with a successful HTTP status", async () => {
+  const previousFetch = globalThis.fetch;
+  const previousUrl = process.env.JM18_GOOGLE_SCRIPT_URL;
+
+  process.env.JM18_GOOGLE_SCRIPT_URL =
+    "https://script.google.com/macros/s/test/exec";
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ status: "error" }),
+  });
+
+  try {
+    const response = await handler({
+      httpMethod: "POST",
+      headers: {
+        origin: "https://invitation.example",
+        host: "invitation.example",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(VALID_RSVP),
+    });
+
+    assert.equal(response.statusCode, 502);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousUrl === undefined) {
+      delete process.env.JM18_GOOGLE_SCRIPT_URL;
+    } else {
+      process.env.JM18_GOOGLE_SCRIPT_URL = previousUrl;
+    }
+  }
+});
+
 test("RSVP preserves Sheet1 and writes summary and per-response details to separate tabs", () => {
   const harness = createAppsScriptHarness();
   const { context } = harness;

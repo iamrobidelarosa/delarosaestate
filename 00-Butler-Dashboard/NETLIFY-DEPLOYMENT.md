@@ -21,3 +21,7 @@ current RSVP totals while preserving the retired swimming total. After
 changing the handler, update the existing Apps Script deployment to a new
 version. If you create a new deployment instead, update `JM18_GOOGLE_SCRIPT_URL`
 in Netlify to its `/exec` URL and redeploy the site.
+
+The Netlify function treats the Apps Script JSON `status` as the submission
+acknowledgment; it does not reject a confirmed RSVP solely because Google
+returned a non-2xx HTTP status.
