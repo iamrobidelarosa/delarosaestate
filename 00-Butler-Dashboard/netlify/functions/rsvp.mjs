@@ -124,13 +124,13 @@ export const handler = async (event) => {
   try {
     const response = await fetch(scriptUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: new URLSearchParams({
         name: name.trim(),
         attendance,
         guests,
         message: message.trim() || "—",
-      }),
+      }).toString(),
       signal: controller.signal,
     });
     const result = await response.json();

@@ -13,14 +13,16 @@ the spreadsheet ID; do not commit that ID. The Web App must run as the sheet
 owner and allow anonymous submissions. Guests submit through the Netlify
 Function at `/api/rsvp`, not directly to the spreadsheet.
 
-The Apps Script handler accepts the current RSVP fields without a swimming
-selection and preserves existing `RSVP Details` sheets that still have the
-old `After Party Swimming` column. Existing `RSVP Summary` sheets may retain a
-`Swimming Guest Count` metric and text-formatted counts; the handler updates
-current RSVP totals while preserving the retired swimming total. After
-changing the handler, update the existing Apps Script deployment to a new
-version. If you create a new deployment instead, update `JM18_GOOGLE_SCRIPT_URL`
-in Netlify to its `/exec` URL and redeploy the site.
+The Netlify function sends the RSVP fields as form-encoded data, and the Apps
+Script handler accepts both those parsed parameters and JSON request bodies.
+It accepts the current RSVP fields without a swimming selection and preserves
+existing `RSVP Details` sheets that still have the old `After Party Swimming`
+column. Existing `RSVP Summary` sheets may retain a `Swimming Guest Count`
+metric and text-formatted counts; the handler updates current RSVP totals
+while preserving the retired swimming total. After changing the handler,
+update the existing Apps Script deployment to a new version. If you create a
+new deployment instead, update `JM18_GOOGLE_SCRIPT_URL` in Netlify to its
+`/exec` URL and redeploy the site.
 
 The Netlify function treats the Apps Script JSON `status` as the submission
 acknowledgment; it does not reject a confirmed RSVP solely because Google

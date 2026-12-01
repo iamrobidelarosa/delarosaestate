@@ -34,11 +34,7 @@ const MAX_GUEST_NAMES_LENGTH = 2000;
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
-    if (!e || !e.postData || !e.postData.contents) {
-      throw new Error("Missing request data.");
-    }
-
-    const data = JSON.parse(e.postData.contents);
+    const data = readRequestData(e);
     const includesDetails = isValidRsvpSubmission(data);
     if (!includesDetails && !isValidSummarySubmission(data)) {
       throw new Error("Invalid RSVP data.");
@@ -64,6 +60,41 @@ function doPost(e) {
       lock.releaseLock();
     }
   }
+}
+
+function readRequestData(e) {
+  const parameters = e && e.parameter;
+  const hasParameters = parameters && Object.keys(parameters).length > 0;
+  const postData = e && e.postData;
+  const content = postData && postData.contents;
+  const contentType =
+    postData && typeof postData.type === "string"
+      ? postData.type.split(";")[0].trim().toLowerCase()
+      : "";
+
+  if (
+    contentType === "application/x-www-form-urlencoded" &&
+    hasParameters
+  ) {
+    return parameters;
+  }
+
+  if (typeof content === "string" && content.trim()) {
+    try {
+      return JSON.parse(content);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) {
+        throw error;
+      }
+      throw new Error("Request data must be valid JSON.");
+    }
+  }
+
+  if (hasParameters) {
+    return parameters;
+  }
+
+  throw new Error("Missing request data.");
 }
 
 function isValidRsvpSubmission(data) {
