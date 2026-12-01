@@ -165,7 +165,11 @@ test("Netlify forwards the attendee and guest details required by the RSVP sheet
   process.env.JM18_GOOGLE_SCRIPT_URL =
     "https://script.google.com/macros/s/test/exec";
   globalThis.fetch = async (_url, options) => {
-    forwarded = JSON.parse(options.body);
+    assert.equal(
+      options.headers["Content-Type"],
+      "application/x-www-form-urlencoded;charset=UTF-8",
+    );
+    forwarded = Object.fromEntries(new URLSearchParams(options.body));
     return { ok: true, json: async () => ({ status: "success" }) };
   };
 
@@ -384,6 +388,20 @@ test("RSVP accepts legacy submissions and preserves the old details column", () 
   assert.equal(harness.getDetailsSheet().values[1].length, 6);
   assert.equal(harness.getDetailsSheet().values[1][5], "");
   assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2]);
+});
+
+test("RSVP accepts Apps Script parameters when postData contents are missing", () => {
+  const harness = createAppsScriptHarness();
+  const response = harness.context.doPost({ parameter: VALID_RSVP });
+
+  assert.equal(JSON.parse(response.body).status, "success");
+  assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2]);
+  assert.deepEqual(harness.getDetailsSheet().values[1].slice(1), [
+    VALID_RSVP.name,
+    VALID_RSVP.attendance,
+    VALID_RSVP.guests,
+    VALID_RSVP.message,
+  ]);
 });
 
 test("RSVP fails closed on unexpected summary tab contents", () => {

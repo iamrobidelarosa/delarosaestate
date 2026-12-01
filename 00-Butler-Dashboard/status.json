@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-01T09:59:00-05:00",
+  "updated_at": "2026-12-01T12:08:28-05:00",
   "note": "Estate server is running on http://localhost:8080 with OllamaLocalBridge (qwen3.5:latest via /api/chat).",
   "agents": {
     "mooji": {
       "name": "Mooji",
       "role": "Main Butler & Chief of Staff",
-      "status": "waiting",
-      "last_task": "Fixed the Netlify RSVP acknowledgment check and passed 11 tests; awaiting production deployment",
-      "last_note": "[[00-Butler-Dashboard/netlify/functions/rsvp]]",
-      "timestamp": "2026-12-01T09:59:00-05:00"
+      "status": "idle",
+      "last_task": "Deployed RSVP request-compatibility fix to Apps Script v5; verified Netlify production and 12 passing tests",
+      "last_note": "[[00-Butler-Dashboard/jewel-mae-rsvp]]",
+      "timestamp": "2026-12-01T12:08:28-05:00"
     },
     "cook": {
       "name": "Remy",
