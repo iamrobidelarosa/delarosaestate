@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-01T12:50:00-05:00",
+  "updated_at": "2026-12-01T12:53:00-05:00",
   "note": "Estate server is running on http://localhost:8080 with OllamaLocalBridge (qwen3.5:latest via /api/chat).",
   "agents": {
     "mooji": {
       "name": "Mooji",
       "role": "Main Butler & Chief of Staff",
       "status": "idle",
-      "last_task": "Updated invitation navigation branding to Jewel@18 and added The 18's section link",
+      "last_task": "Resized the hero script title to keep its J and M visible across screen widths",
       "last_note": "[[00-Butler-Dashboard/jewel-mae-rsvp]]",
-      "timestamp": "2026-12-01T12:50:00-05:00"
+      "timestamp": "2026-12-01T12:53:00-05:00"
     },
     "cook": {
       "name": "Remy",
