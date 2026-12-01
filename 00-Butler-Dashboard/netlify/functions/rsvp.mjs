@@ -135,9 +135,15 @@ export const handler = async (event) => {
     });
     const result = await response.json();
     if (!result || result.status !== "success") {
+      const applicationErrorCode =
+        typeof result?.errorCode === "string" &&
+        /^[A-Z][A-Z_]{0,39}$/.test(result.errorCode)
+          ? result.errorCode
+          : null;
       console.error("Google Apps Script did not confirm the RSVP.", {
         httpStatus: response.status,
         applicationStatus: result?.status ?? null,
+        applicationErrorCode,
       });
       throw new Error("Google Apps Script did not confirm the RSVP.");
     }

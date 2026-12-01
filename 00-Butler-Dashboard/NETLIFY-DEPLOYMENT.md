@@ -27,3 +27,7 @@ new deployment instead, update `JM18_GOOGLE_SCRIPT_URL` in Netlify to its
 The Netlify function treats the Apps Script JSON `status` as the submission
 acknowledgment; it does not reject a confirmed RSVP solely because Google
 returned a non-2xx HTTP status.
+
+If Apps Script returns an error, its response includes a fixed operation-stage
+code, which Netlify records with the HTTP and application statuses. These
+diagnostics do not include RSVP names or guest details.

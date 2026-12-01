@@ -33,28 +33,36 @@ const MAX_GUEST_NAMES_LENGTH = 2000;
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
+  let failureStage = "READ_REQUEST";
   try {
     const data = readRequestData(e);
+    failureStage = "VALIDATE_RSVP";
     const includesDetails = isValidRsvpSubmission(data);
     if (!includesDetails && !isValidSummarySubmission(data)) {
       throw new Error("Invalid RSVP data.");
     }
 
+    failureStage = "ACQUIRE_LOCK";
     lock.waitLock(10000);
+    failureStage = "OPEN_SPREADSHEET";
     const spreadsheet = getRsvpSpreadsheet();
+    failureStage = "READ_SUMMARY";
     const summarySheet = getRsvpSummarySheet(spreadsheet);
     const summary = readSummary(summarySheet);
     if (includesDetails) {
+      failureStage = "WRITE_DETAILS";
       const detailsSheet = getRsvpDetailsSheet(spreadsheet);
       appendRsvpDetails(detailsSheet, data);
     }
+    failureStage = "WRITE_SUMMARY";
     addSubmissionToSummary(summary, data);
     writeSummary(summarySheet, summary);
 
     return jsonResponse({ status: "success" });
   } catch (error) {
-    Logger.log("RSVP submission failed: " + error.message);
-    return jsonResponse({ status: "error" });
+    const errorCode = "RSVP_" + failureStage;
+    Logger.log("RSVP submission failed. code=" + errorCode);
+    return jsonResponse({ status: "error", errorCode });
   } finally {
     if (lock.hasLock()) {
       lock.releaseLock();

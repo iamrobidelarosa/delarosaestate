@@ -233,14 +233,20 @@ test("Netlify trusts an explicit Apps Script success response despite a non-2xx 
 
 test("Netlify rejects an Apps Script error response even with a successful HTTP status", async () => {
   const previousFetch = globalThis.fetch;
+  const previousConsoleError = console.error;
   const previousUrl = process.env.JM18_GOOGLE_SCRIPT_URL;
+  const consoleErrors = [];
 
   process.env.JM18_GOOGLE_SCRIPT_URL =
     "https://script.google.com/macros/s/test/exec";
+  console.error = (...args) => consoleErrors.push(args);
   globalThis.fetch = async () => ({
     ok: true,
     status: 200,
-    json: async () => ({ status: "error" }),
+    json: async () => ({
+      status: "error",
+      errorCode: "RSVP_WRITE_SUMMARY",
+    }),
   });
 
   try {
@@ -255,8 +261,17 @@ test("Netlify rejects an Apps Script error response even with a successful HTTP 
     });
 
     assert.equal(response.statusCode, 502);
+    assert.deepEqual(consoleErrors[0], [
+      "Google Apps Script did not confirm the RSVP.",
+      {
+        httpStatus: 200,
+        applicationStatus: "error",
+        applicationErrorCode: "RSVP_WRITE_SUMMARY",
+      },
+    ]);
   } finally {
     globalThis.fetch = previousFetch;
+    console.error = previousConsoleError;
     if (previousUrl === undefined) {
       delete process.env.JM18_GOOGLE_SCRIPT_URL;
     } else {
@@ -294,7 +309,10 @@ test("RSVP preserves Sheet1 and writes summary and per-response details to separ
   ]);
 
   const rejected = submit(context, { ...VALID_RSVP, unexpected: true });
-  assert.equal(JSON.parse(rejected.body).status, "error");
+  assert.deepEqual(JSON.parse(rejected.body), {
+    status: "error",
+    errorCode: "RSVP_VALIDATE_RSVP",
+  });
   assert.deepEqual(summaryCounts(harness.getSummarySheet()), [1, 1, 0, 2]);
   assert.equal(harness.getDetailsSheet().values.length, 2);
 });
