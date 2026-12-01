@@ -15,7 +15,9 @@ Function at `/api/rsvp`, not directly to the spreadsheet.
 
 The Apps Script handler accepts the current RSVP fields without a swimming
 selection and preserves existing `RSVP Details` sheets that still have the
-old `After Party Swimming` column. After changing the handler, update the
-existing Apps Script deployment to a new version. If you create a new
-deployment instead, update `JM18_GOOGLE_SCRIPT_URL` in Netlify to its `/exec`
-URL and redeploy the site.
+old `After Party Swimming` column. Existing `RSVP Summary` sheets may retain a
+`Swimming Guest Count` metric and text-formatted counts; the handler updates
+current RSVP totals while preserving the retired swimming total. After
+changing the handler, update the existing Apps Script deployment to a new
+version. If you create a new deployment instead, update `JM18_GOOGLE_SCRIPT_URL`
+in Netlify to its `/exec` URL and redeploy the site.

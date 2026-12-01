@@ -19,6 +19,7 @@ const RSVP_SUMMARY_FIELDS = {
   declinedRsvps: "Declined RSVPs",
   acceptedGuests: "Accepted Guest Count",
 };
+const RSVP_LEGACY_SUMMARY_METRIC = "Swimming Guest Count";
 const RSVP_ALLOWED_FIELDS = ["name", "attendance", "guests", "message"];
 const LEGACY_RSVP_ALLOWED_FIELDS = [
   ...RSVP_ALLOWED_FIELDS.slice(0, 3),
@@ -211,25 +212,50 @@ function readSummaryRows(rows) {
   const summary = emptySummary();
   const metricFields = Object.keys(RSVP_SUMMARY_FIELDS);
   const seen = new Set();
-  if (rows.length !== metricFields.length) {
+  if (
+    rows.length !== metricFields.length &&
+    rows.length !== metricFields.length + 1
+  ) {
     throw new Error("RSVP summary is incomplete; refusing to overwrite it.");
   }
 
+  let hasLegacySwimmingMetric = false;
   rows.forEach((row) => {
+    if (row[0] === RSVP_LEGACY_SUMMARY_METRIC) {
+      if (hasLegacySwimmingMetric || row.length !== 2) {
+        throw new Error("RSVP summary is invalid; refusing to overwrite it.");
+      }
+      readSummaryCount(row[1]);
+      hasLegacySwimmingMetric = true;
+      return;
+    }
+
     const field = metricFields.find((key) => RSVP_SUMMARY_FIELDS[key] === row[0]);
-    if (
-      !field ||
-      seen.has(field) ||
-      row.length !== 2 ||
-      !Number.isSafeInteger(row[1]) ||
-      row[1] < 0
-    ) {
+    if (!field || seen.has(field) || row.length !== 2) {
       throw new Error("RSVP summary is invalid; refusing to overwrite it.");
     }
-    summary[field] = row[1];
+    summary[field] = readSummaryCount(row[1]);
     seen.add(field);
   });
+
+  if (seen.size !== metricFields.length) {
+    throw new Error("RSVP summary is incomplete; refusing to overwrite it.");
+  }
+
   return summary;
+}
+
+function readSummaryCount(value) {
+  const count =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^\d+$/.test(value)
+        ? Number(value)
+        : NaN;
+  if (!Number.isSafeInteger(count) || count < 0) {
+    throw new Error("RSVP summary is invalid; refusing to overwrite it.");
+  }
+  return count;
 }
 
 function writeSummary(sheet, summary) {
@@ -237,6 +263,15 @@ function writeSummary(sheet, summary) {
   Object.keys(RSVP_SUMMARY_FIELDS).forEach((field) => {
     rows.push([RSVP_SUMMARY_FIELDS[field], summary[field]]);
   });
+
+  const existingRows = sheet.getDataRange().getValues();
+  const legacySwimmingRow = existingRows
+    .slice(1)
+    .find((row) => row[0] === RSVP_LEGACY_SUMMARY_METRIC);
+  if (legacySwimmingRow) {
+    rows.push([RSVP_LEGACY_SUMMARY_METRIC, legacySwimmingRow[1]]);
+  }
+
   sheet.getRange(1, 1, rows.length, RSVP_SUMMARY_HEADERS.length).setValues(rows);
 }
 

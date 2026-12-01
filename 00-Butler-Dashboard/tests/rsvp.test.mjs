@@ -32,7 +32,14 @@ function createAppsScriptHarness(initialSummary, initialDetails) {
           assert.equal(column, 1);
           assert.equal(values.length, rowCount);
           assert.equal(values[0].length, columnCount);
-          this.values = values.map((value) => [...value]);
+          values.forEach((value, rowOffset) => {
+            const rowIndex = row - 1 + rowOffset;
+            const currentRow = this.values[rowIndex] || [];
+            for (let columnOffset = 0; columnOffset < columnCount; columnOffset += 1) {
+              currentRow[column - 1 + columnOffset] = value[columnOffset];
+            }
+            this.values[rowIndex] = currentRow;
+          });
         },
       };
     }
@@ -251,6 +258,32 @@ test("RSVP initializes an empty summary tab and updates no-swimming aggregates",
     JSON.stringify(harness.getOriginalSheet().values),
     harness.getOriginalSheetSnapshot(),
   );
+});
+
+test("RSVP updates legacy summaries with text counts and preserves swimming totals", () => {
+  const legacySummary = [
+    ["Metric", "Count"],
+    ["Total RSVPs", "10"],
+    ["Accepted RSVPs", "7"],
+    ["Declined RSVPs", "3"],
+    ["Accepted Guest Count", "13"],
+    ["Swimming Guest Count", "2"],
+  ];
+  const harness = createAppsScriptHarness(legacySummary);
+
+  const response = submit(harness.context, VALID_RSVP);
+
+  assert.equal(JSON.parse(response.body).status, "success");
+  assert.deepEqual(summaryCounts(harness.getSummarySheet()).slice(0, 4), [
+    11,
+    8,
+    3,
+    15,
+  ]);
+  assert.deepEqual(harness.getSummarySheet().values[5], [
+    "Swimming Guest Count",
+    "2",
+  ]);
 });
 
 test("RSVP accepts an aggregate-only payload without swimming", () => {
