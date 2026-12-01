@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-01T12:33:00-05:00",
+  "updated_at": "2026-12-01T12:37:00-05:00",
   "note": "Estate server is running on http://localhost:8080 with OllamaLocalBridge (qwen3.5:latest via /api/chat).",
   "agents": {
     "mooji": {
       "name": "Mooji",
       "role": "Main Butler & Chief of Staff",
       "status": "waiting",
-      "last_task": "Waiting for a post-Version 6 RSVP failure code to identify the failing spreadsheet operation",
+      "last_task": "Initialized blank RSVP Summary counters after verifying no partial RSVP rows; waiting for one real submission to confirm",
       "last_note": "[[00-Butler-Dashboard/jewel-mae-rsvp]]",
-      "timestamp": "2026-12-01T12:33:00-05:00"
+      "timestamp": "2026-12-01T12:37:00-05:00"
     },
     "cook": {
       "name": "Remy",
