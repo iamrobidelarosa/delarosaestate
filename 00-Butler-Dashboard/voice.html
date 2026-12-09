@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050810" />
+  <title>Taglish Voice Hub — Dela Rosa Residence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css?v=3.0" />
+  <link rel="stylesheet" href="voice-console.css?v=1.0" />
+</head>
+<body data-page="voice" data-show-sync="false" data-estate3d="true">
+
+  <div id="shell-topbar"></div>
+
+  <main class="command-main">
+    <section aria-label="Centralized Taglish Voice System">
+      <div class="section-header-row">
+        <div>
+          <span class="section-eyebrow">Centralized Neural Voice Infrastructure</span>
+          <h1 class="section-title">20-Agent Taglish Voice Hub</h1>
+          <p class="section-subtitle">Speak natural Filipino, English, or Taglish. One shared voice engine with 20 distinct specialist identities, real-time interruption, handoffs, and text fallback.</p>
+        </div>
+        <span class="notification-count-badge">20 Voice Identities</span>
+      </div>
+
+      <div id="voice-hub-root">
+        <div class="glass-panel">Loading 20 voice profiles and provider capabilities…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="command-footer">
+    <div class="command-footer-inner">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[#38BDF8] font-semibold">[VOICE ENGINE: CENTRALIZED TAGLISH]</span>
+        <span>·</span>
+        <span>20 Profiles · Loopback Security · Confirmation Gating Active</span>
+      </div>
+      <div>Dela Rosa Estate Systems · Voice Studio</div>
+    </div>
+  </footer>
+
+  <div id="shell-estate3d"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="shell.js?v=3.0"></script>
+  <script src="estate3d.js?v=3.0"></script>
+</body>
+</html>

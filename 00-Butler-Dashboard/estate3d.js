@@ -25,6 +25,12 @@
   let directionalLight, ambientLight, rimLight;
   let currentViewMode = 'split';
   let currentLightingMode = 'night';
+  let floatingRoot = null;
+  let widgetState = 'floating';
+  let resizeObserver = null;
+  const WIDGET_STATE_KEY = 'estate-3d-widget-state';
+  const EXPAND_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  const RESTORE_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>';
 
   // Key Estate Waypoints for Walking Paths
   const WAYPOINTS = {
@@ -76,32 +82,39 @@
   function init3DEstate() {
     container = document.getElementById('estate-3d-container');
     canvasWrapper = document.getElementById('estate-3d-wrapper');
+    floatingRoot = document.getElementById('estate-3d-floating');
     if (!container || typeof THREE === 'undefined') {
       console.warn('Three.js or #estate-3d-container not ready.');
       return;
     }
+
+    initWidgetState();
 
     clock = new THREE.Clock();
     raycaster = new THREE.Raycaster();
     mouse = new THREE.Vector2();
 
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080b11);
-    scene.fog = new THREE.FogExp2(0x080b11, 0.009);
+    scene.background = new THREE.Color(0x050810);
+    scene.fog = new THREE.FogExp2(0x050810, 0.0085);
 
-    const aspect = container.clientWidth / container.clientHeight;
+    const initWidth = container.clientWidth || 460;
+    const initHeight = container.clientHeight || 276;
+    const aspect = initWidth / initHeight;
     camera = new THREE.PerspectiveCamera(40, aspect, 0.5, 500);
     camera.position.set(80, 78, 88);
     fitCameraFieldOfView();
 
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(initWidth, initHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+
+    const existingCanvas = container.querySelector('canvas');
+    if (existingCanvas) existingCanvas.remove();
+    container.prepend(renderer.domElement);
 
     if (typeof THREE.OrbitControls !== 'undefined') {
       controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -120,8 +133,76 @@
     setupEventListeners();
     setupWanderingRoutines();
 
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        requestAnimationFrame(onWindowResize);
+      });
+      resizeObserver.observe(container);
+    }
+
     animate();
-    console.log('[Estate3D] Lively 3D Living Estate initialized with active routines.');
+    console.log('[Estate3D] Lively 3D Living Estate initialized with floating spatial dock.');
+  }
+
+  function getSavedWidgetState() {
+    try {
+      const saved = window.localStorage.getItem(WIDGET_STATE_KEY);
+      if (saved === 'collapsed' || saved === 'floating' || saved === 'expanded') {
+        return saved;
+      }
+    } catch (e) {
+      // Ignore storage errors
+    }
+    return window.innerWidth >= 1024 ? 'floating' : 'collapsed';
+  }
+
+  function initWidgetState() {
+    if (!floatingRoot) return;
+    setWidgetState(getSavedWidgetState(), false);
+  }
+
+  function setWidgetState(nextState, persist = true) {
+    if (!['collapsed', 'floating', 'expanded'].includes(nextState)) return;
+    widgetState = nextState;
+
+    if (floatingRoot) {
+      floatingRoot.setAttribute('data-estate-state', nextState);
+      if (nextState !== 'floating') {
+        floatingRoot.style.left = '';
+        floatingRoot.style.top = '';
+        floatingRoot.style.right = '';
+        floatingRoot.style.bottom = '';
+      }
+    }
+
+    const backdrop = document.getElementById('estate-3d-backdrop');
+    if (backdrop) {
+      backdrop.hidden = nextState !== 'expanded';
+    }
+
+    document.body.style.overflow = nextState === 'expanded' ? 'hidden' : '';
+
+    const expandBtn = document.getElementById('btn-estate-toggle-expand');
+    if (expandBtn) {
+      const isExpanded = nextState === 'expanded';
+      expandBtn.innerHTML = isExpanded ? RESTORE_ICON_SVG : EXPAND_ICON_SVG;
+      expandBtn.title = isExpanded ? 'Restore Floating Window' : 'Expand to Theater Mode';
+      expandBtn.setAttribute('aria-label', expandBtn.title);
+    }
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(WIDGET_STATE_KEY, nextState);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    if (nextState !== 'collapsed') {
+      if (clock) clock.getDelta();
+      requestAnimationFrame(onWindowResize);
+      setTimeout(onWindowResize, 300);
+    }
   }
 
   function setupLighting() {
@@ -1021,6 +1102,93 @@
       });
     });
 
+    const focusSelect = document.getElementById('estate-focus-select');
+    if (focusSelect) {
+      focusSelect.addEventListener('change', () => {
+        focusWorker(focusSelect.value);
+      });
+    }
+
+    const btnOpenFloating = document.getElementById('btn-estate-open-floating');
+    if (btnOpenFloating) {
+      btnOpenFloating.addEventListener('click', () => setWidgetState('floating'));
+    }
+
+    const btnPillExpand = document.getElementById('btn-estate-pill-expand');
+    if (btnPillExpand) {
+      btnPillExpand.addEventListener('click', () => setWidgetState('expanded'));
+    }
+
+    const btnToggleExpand = document.getElementById('btn-estate-toggle-expand');
+    if (btnToggleExpand) {
+      btnToggleExpand.addEventListener('click', () => {
+        setWidgetState(widgetState === 'expanded' ? 'floating' : 'expanded');
+      });
+    }
+
+    const btnCollapse = document.getElementById('btn-estate-collapse');
+    if (btnCollapse) {
+      btnCollapse.addEventListener('click', () => setWidgetState('collapsed'));
+    }
+
+    const backdrop = document.getElementById('estate-3d-backdrop');
+    if (backdrop) {
+      backdrop.addEventListener('click', () => setWidgetState('floating'));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && widgetState === 'expanded') {
+        setWidgetState('floating');
+      }
+    });
+
+    const dragHandle = document.getElementById('estate-drag-handle');
+    if (dragHandle && floatingRoot) {
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      dragHandle.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, select, option')) return;
+        setWidgetState(widgetState === 'expanded' ? 'floating' : 'expanded');
+      });
+
+      dragHandle.addEventListener('pointerdown', (e) => {
+        if (widgetState !== 'floating') return;
+        if (e.target.closest('button, select, option')) return;
+        dragging = true;
+        const rect = floatingRoot.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        floatingRoot.style.transition = 'none';
+        dragHandle.setPointerCapture(e.pointerId);
+      });
+
+      dragHandle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const rect = floatingRoot.getBoundingClientRect();
+        const maxLeft = Math.max(12, window.innerWidth - rect.width - 12);
+        const maxTop = Math.max(12, window.innerHeight - rect.height - 12);
+        const nextLeft = Math.min(Math.max(12, origLeft + dx), maxLeft);
+        const nextTop = Math.min(Math.max(12, origTop + dy), maxTop);
+        floatingRoot.style.left = `${nextLeft}px`;
+        floatingRoot.style.top = `${nextTop}px`;
+        floatingRoot.style.right = 'auto';
+        floatingRoot.style.bottom = 'auto';
+      });
+
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        floatingRoot.style.transition = '';
+      };
+      dragHandle.addEventListener('pointerup', stopDrag);
+      dragHandle.addEventListener('pointercancel', stopDrag);
+    }
+
     const btnSplit = document.getElementById('btn-mode-split');
     const btnExpanded = document.getElementById('btn-mode-expanded');
     const btnMatrix = document.getElementById('btn-mode-matrix');
@@ -1045,7 +1213,10 @@
   }
 
   function fitCameraFieldOfView() {
-    const aspect = container.clientWidth / container.clientHeight;
+    if (!container || !camera) return;
+    const width = container.clientWidth || 460;
+    const height = container.clientHeight || 276;
+    const aspect = width / height;
     camera.fov = aspect < 1.4 ? Math.min(60, 40 * 1.4 / aspect) : 40;
     camera.updateProjectionMatrix();
   }
@@ -1083,30 +1254,33 @@
   }
 
   function highlightDomCard(key) {
-    const card = document.querySelector(`.worker-card[data-worker="${key}"]`);
-    if (card) {
-      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      card.classList.add('ring-2', 'ring-indigo-500');
-      setTimeout(() => card.classList.remove('ring-2', 'ring-indigo-500'), 2500);
-    } else if (key === 'mooji') {
-      const moojiDeck = document.getElementById('mooji-deck');
-      if (moojiDeck) {
-        moojiDeck.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        moojiDeck.classList.add('ring-2', 'ring-indigo-500');
-        setTimeout(() => moojiDeck.classList.remove('ring-2', 'ring-indigo-500'), 2500);
-      }
+    const target = key === 'mooji'
+      ? document.getElementById('mooji-deck')
+      : document.querySelector(`.worker-card[data-worker="${key}"]`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      target.classList.add('is-highlighted');
+      setTimeout(() => target.classList.remove('is-highlighted'), 2500);
     }
   }
 
   function focusWorker(key) {
     if (!controls) return;
 
+    const selectEl = document.getElementById('estate-focus-select');
+    if (selectEl && selectEl.value !== key) {
+      selectEl.value = key;
+    }
+    document.querySelectorAll('.estate-rail-chip[data-focus-worker]').forEach(chip => {
+      chip.classList.toggle('is-active', chip.getAttribute('data-focus-worker') === key);
+    });
+
     if (key === 'all') {
       controlsTargetPosition = new THREE.Vector3(0, 0, 0);
       cameraTargetPosition = new THREE.Vector3(80, 78, 88);
       isTransitioningCamera = true;
       selectedCharacter = null;
-      updateHudTargetLabel('Full Estate Overview');
+      updateHudTargetLabel('Full Estate Overview', 'Overview');
       return;
     }
 
@@ -1120,51 +1294,33 @@
     isTransitioningCamera = true;
 
     const meta = group.userData.meta;
-    updateHudTargetLabel(`${meta.icon} ${meta.name} — ${group.userData.currentAction || meta.role}`);
+    updateHudTargetLabel(`${meta.icon} ${meta.name} — ${group.userData.currentAction || meta.role}`, `${meta.icon} ${meta.name}`);
   }
 
-  function updateHudTargetLabel(text) {
+  function updateHudTargetLabel(text, shortText) {
     const label = document.getElementById('hud-target-name');
     if (label) label.textContent = text;
+    const pillTarget = document.getElementById('estate-pill-target');
+    if (pillTarget) pillTarget.textContent = shortText || text;
   }
 
   function setViewMode(mode) {
     currentViewMode = mode;
-    if (!canvasWrapper || !container) return;
-
     if (mode === 'matrix') {
-      container.style.display = 'none';
+      setWidgetState('collapsed');
+    } else if (mode === 'expanded') {
+      setWidgetState('expanded');
     } else {
-      canvasWrapper.style.display = 'block';
-      container.style.display = 'block';
-      if (mode === 'expanded') {
-        container.style.height = '720px';
-      } else {
-        container.style.height = '460px';
-      }
-      setTimeout(onWindowResize, 100);
+      setWidgetState('floating');
     }
-
-    ['split', 'expanded', 'matrix'].forEach(m => {
-      const btn = document.getElementById(`btn-mode-${m}`);
-      if (btn) {
-        if (m === mode) {
-          btn.classList.add('bg-indigo-600', 'text-white');
-          btn.classList.remove('bg-white/5', 'text-slate-300');
-        } else {
-          btn.classList.remove('bg-indigo-600', 'text-white');
-          btn.classList.add('bg-white/5', 'text-slate-300');
-        }
-      }
-    });
   }
 
   function toggleLighting() {
     const btn = document.getElementById('btn-toggle-lighting');
     if (currentLightingMode === 'night') {
       currentLightingMode = 'dusk';
-      scene.background.set(0x180f24);
-      scene.fog.color.set(0x180f24);
+      scene.background.set(0x140d24);
+      scene.fog.color.set(0x140d24);
       directionalLight.color.set(0xfb923c);
       directionalLight.intensity = 1.4;
       ambientLight.color.set(0x382247);
@@ -1179,21 +1335,23 @@
       if (btn) btn.innerHTML = '☀️ Day';
     } else {
       currentLightingMode = 'night';
-      scene.background.set(0x080b11);
-      scene.fog.color.set(0x080b11);
+      scene.background.set(0x050810);
+      scene.fog.color.set(0x050810);
       directionalLight.color.set(0xfff7ed);
       directionalLight.intensity = 1.2;
       ambientLight.color.set(0x1e293b);
-      if (btn) btn.innerHTML = '🌙 Cyber Night';
+      if (btn) btn.innerHTML = '🌙 Night';
     }
   }
 
   function updateAgents(agents) {
     currentAgentsData = agents || {};
+    let activeCount = 0;
 
     Object.entries(characters).forEach(([key, group]) => {
       const agentData = currentAgentsData[key] || {};
       const status = (agentData.status || 'idle').toLowerCase();
+      if (status === 'active') activeCount++;
       group.userData.status = status;
 
       const ring = group.getObjectByName('statusRing');
@@ -1210,6 +1368,9 @@
         }
       }
     });
+
+    const pillActive = document.getElementById('estate-pill-active');
+    if (pillActive) pillActive.textContent = `${activeCount} Live`;
   }
 
   /**
@@ -1217,6 +1378,9 @@
    */
   function animate() {
     animationFrameId = requestAnimationFrame(animate);
+    if (widgetState === 'collapsed') {
+      return;
+    }
 
     const delta = clock.getDelta();
     const elapsedTime = clock.getElapsedTime();
@@ -1408,7 +1572,10 @@
     init: init3DEstate,
     updateAgents: updateAgents,
     focusWorker: focusWorker,
-    setViewMode: setViewMode
+    setViewMode: setViewMode,
+    setWidgetState: setWidgetState,
+    getWidgetState: () => widgetState,
+    resize: onWindowResize
   };
 
   if (document.readyState === 'loading') {

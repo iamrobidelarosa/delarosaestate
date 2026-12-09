@@ -3,22 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080B11" />
+  <meta name="theme-color" content="#050810" />
   <title>Lyra’s Music &amp; Video Studio — Dela Rosa Residence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="agent-room.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3.0" />
+  <link rel="stylesheet" href="agent-room.css?v=3.0" />
 </head>
-<body class="agent-room-page" data-room-id="lyra" data-agent-id="composer" data-agent-name="Lyra">
-  <header class="agent-room-topbar">
-    <a class="agent-room-brand" href="index.html">
-      <span class="agent-room-brand-mark" aria-hidden="true">⌂</span>
-      <span>Dela Rosa Residence</span>
-    </a>
-    <a class="dashboard-action-button" href="index.html">← Estate dashboard</a>
-  </header>
+<body class="agent-room-page" data-page="lyra" data-room-id="lyra" data-agent-id="composer" data-agent-name="Lyra">
+  <div id="shell-topbar"></div>
 
   <main class="agent-room-main">
     <section class="agent-room-hero" aria-labelledby="room-title">
@@ -117,6 +111,7 @@
     <span>Music &amp; Video Studio · Browser-local notes</span>
   </footer>
 
+  <script src="shell.js?v=3.0"></script>
   <script src="agent-room.js"></script>
 </body>
 </html>

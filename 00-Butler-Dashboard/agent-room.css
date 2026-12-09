@@ -3,7 +3,8 @@
   min-height: 100vh;
   flex-direction: column;
   background:
-    radial-gradient(ellipse at 75% 4%, rgba(99, 102, 241, 0.13), transparent 38rem),
+    radial-gradient(ellipse at 75% 4%, rgba(56, 189, 248, 0.12), transparent 40rem),
+    radial-gradient(ellipse at 12% 35%, rgba(167, 139, 250, 0.09), transparent 36rem),
     var(--bg-base);
 }
 
@@ -55,12 +56,12 @@
 .agent-room-hero {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding: clamp(1.25rem, 4vw, 2.25rem);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  border-radius: 1.25rem;
-  background: linear-gradient(120deg, rgba(30, 27, 75, 0.75), rgba(15, 23, 42, 0.88) 65%, rgba(8, 11, 17, 0.92));
-  box-shadow: 0 18px 48px -24px rgba(0, 0, 0, 0.9);
+  gap: 1.35rem;
+  padding: clamp(1.35rem, 4vw, 2.25rem);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 1.35rem;
+  background: linear-gradient(130deg, rgba(13, 20, 36, 0.88), rgba(10, 16, 29, 0.92) 65%, rgba(5, 8, 16, 0.96));
+  box-shadow: 0 20px 52px -24px rgba(0, 0, 0, 0.92), 0 0 32px -12px rgba(56, 189, 248, 0.18);
 }
 
 .agent-room-avatar {
@@ -69,9 +70,9 @@
   height: 4.25rem;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid rgba(129, 140, 248, 0.45);
+  border: 1px solid rgba(56, 189, 248, 0.42);
   border-radius: 1.15rem;
-  background: rgba(99, 102, 241, 0.18);
+  background: rgba(56, 189, 248, 0.14);
   font-size: 2rem;
 }
 
@@ -81,17 +82,18 @@
 }
 
 .agent-room-eyebrow {
-  color: #a5b4fc;
-  font: 700 0.68rem 'JetBrains Mono', monospace;
+  color: var(--accent-cyan);
+  font: 700 0.68rem var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .agent-room-hero h1 {
   margin-top: 0.4rem;
-  color: #fff;
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 800;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 3vw, 2.05rem);
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.2;
 }
@@ -99,9 +101,9 @@
 .agent-room-hero-copy > p:last-child {
   max-width: 46rem;
   margin-top: 0.5rem;
-  color: #b6c2d1;
-  font-size: 0.88rem;
-  line-height: 1.6;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.65;
 }
 
 .agent-room-session-badge {
@@ -152,10 +154,12 @@
 .agent-room-chat,
 .agent-room-guide {
   min-width: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
-  background: rgba(17, 24, 39, 0.82);
-  box-shadow: 0 12px 32px -20px rgba(0, 0, 0, 0.9);
+  border: 1px solid var(--border-glass);
+  border-radius: 1.2rem;
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 38px -20px rgba(0, 0, 0, 0.9);
 }
 
 .agent-room-chat {
@@ -177,9 +181,10 @@
 .agent-room-panel-heading h2,
 .agent-room-guide h2 {
   margin-top: 0.3rem;
-  color: #f8fafc;
-  font-size: 1.05rem;
-  font-weight: 800;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
 }
 
 .agent-room-conversation {
@@ -208,9 +213,9 @@
 
 .agent-room-message-user {
   align-self: flex-end;
-  border-color: rgba(99, 102, 241, 0.25);
+  border-color: rgba(56, 189, 248, 0.32);
   border-top-right-radius: 0.3rem;
-  background: rgba(49, 46, 129, 0.35);
+  background: rgba(56, 189, 248, 0.14);
 }
 
 .agent-room-message-heading {
@@ -219,23 +224,23 @@
   justify-content: space-between;
   gap: 1rem;
   margin-bottom: 0.35rem;
-  color: #c7d2fe;
-  font: 700 0.65rem 'JetBrains Mono', monospace;
+  color: var(--accent-cyan);
+  font: 700 0.65rem var(--font-mono);
   text-transform: uppercase;
 }
 
 .agent-room-message-user .agent-room-message-heading {
-  color: #a5b4fc;
+  color: #BAE6FD;
 }
 
 .agent-room-message-heading time {
-  color: #64748b;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
 .agent-room-message p {
-  color: #e2e8f0;
-  font-size: 0.82rem;
+  color: var(--text-primary);
+  font-size: 0.87rem;
   line-height: 1.65;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -263,34 +268,34 @@
 .agent-room-recipient select {
   width: 100%;
   padding: 0.6rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-glass);
   border-radius: 0.65rem;
-  background: #0f172a;
-  color: #e2e8f0;
-  font: 0.75rem 'Inter', sans-serif;
+  background: rgba(10, 16, 29, 0.92);
+  color: var(--text-primary);
+  font: 0.8rem var(--font-sans);
 }
 
 .agent-room-composer textarea {
   display: block;
   width: 100%;
   resize: vertical;
-  padding: 0.75rem 0.85rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.7rem;
-  background: rgba(15, 23, 42, 0.9);
-  color: #f8fafc;
-  font: 0.82rem/1.55 'Inter', sans-serif;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--border-glass);
+  border-radius: 0.75rem;
+  background: rgba(10, 16, 29, 0.9);
+  color: var(--text-primary);
+  font: 0.86rem/1.6 var(--font-sans);
 }
 
 .agent-room-composer textarea::placeholder {
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .agent-room-composer textarea:focus-visible,
 .agent-room-topic:focus-visible,
 .agent-room-composer button:focus-visible,
 .agent-room-topbar a:focus-visible {
-  outline: 2px solid #818cf8;
+  outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;
 }
 
@@ -316,13 +321,13 @@
 
 .agent-room-submit {
   min-height: 2.35rem;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid rgba(129, 140, 248, 0.55);
+  padding: 0.55rem 0.95rem;
+  border: 1px solid rgba(56, 189, 248, 0.55);
   border-radius: 0.65rem;
-  background: linear-gradient(135deg, #4f46e5, #4338ca);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 800;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(167, 139, 250, 0.28));
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
   transition: filter 0.2s ease, transform 0.2s ease;
 }
 
@@ -425,8 +430,8 @@
 
 .agent-room-topic:hover {
   transform: translateY(-1px);
-  border-color: rgba(129, 140, 248, 0.42);
-  background: rgba(49, 46, 129, 0.25);
+  border-color: var(--border-luminous);
+  background: rgba(56, 189, 248, 0.12);
 }
 
 .agent-room-topic > span:first-child {
@@ -497,18 +502,18 @@
 .knowledge-context select,
 .knowledge-context input {
   width: 100%;
-  min-height: 2.3rem;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 2.35rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border-glass);
   border-radius: 0.6rem;
-  background: rgba(15, 23, 42, 0.9);
-  color: #e2e8f0;
-  font: 0.75rem 'Inter', sans-serif;
+  background: rgba(10, 16, 29, 0.9);
+  color: var(--text-primary);
+  font: 0.8rem var(--font-sans);
 }
 
 .knowledge-context select:focus-visible,
 .knowledge-context input:focus-visible {
-  outline: 2px solid #818cf8;
+  outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;
 }
 

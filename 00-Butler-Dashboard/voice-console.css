@@ -1,0 +1,460 @@
+/* ==========================================================================
+   Dela Rosa Estate — Centralized 19-Agent Taglish Voice Console Styles
+   ========================================================================== */
+
+.voice-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .voice-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.voice-speaking-stage {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: linear-gradient(135deg, rgba(14, 24, 44, 0.88), rgba(9, 15, 29, 0.92));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  margin-bottom: 1.25rem;
+}
+
+.voice-speaking-stage.is-speaking {
+  border-color: rgba(46, 229, 157, 0.6);
+  box-shadow: 0 0 32px rgba(46, 229, 157, 0.16), 0 20px 50px rgba(0, 0, 0, 0.48);
+}
+
+.voice-speaking-stage.is-listening {
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.18), 0 20px 50px rgba(0, 0, 0, 0.48);
+}
+
+.voice-speaker-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.voice-speaker-avatar {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.65rem;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  flex-shrink: 0;
+}
+
+.voice-speaking-stage.is-speaking .voice-speaker-avatar::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 1.2rem;
+  border: 2px solid rgba(46, 229, 157, 0.55);
+  animation: voicePulseRing 1.4s ease-out infinite;
+}
+
+@keyframes voicePulseRing {
+  0% { transform: scale(0.96); opacity: 0.9; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+
+.voice-wave-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 26px;
+  padding: 0 0.35rem;
+}
+
+.voice-wave-bars span {
+  width: 4px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #38BDF8;
+  opacity: 0.45;
+  transition: height 0.12s ease, opacity 0.15s ease;
+}
+
+.voice-speaking-stage.is-speaking .voice-wave-bars span,
+.voice-speaking-stage.is-listening .voice-wave-bars span {
+  opacity: 1;
+  background: #2EE59D;
+  animation: voiceBarBounce 0.75s ease-in-out infinite alternate;
+}
+
+.voice-speaking-stage.is-listening .voice-wave-bars span {
+  background: #38BDF8;
+}
+
+.voice-wave-bars span:nth-child(2) { animation-delay: 0.12s; }
+.voice-wave-bars span:nth-child(3) { animation-delay: 0.24s; }
+.voice-wave-bars span:nth-child(4) { animation-delay: 0.36s; }
+.voice-wave-bars span:nth-child(5) { animation-delay: 0.18s; }
+
+@keyframes voiceBarBounce {
+  from { height: 6px; }
+  to { height: 24px; }
+}
+
+.voice-controls-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(8, 13, 24, 0.65);
+  margin-bottom: 1rem;
+}
+
+.voice-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.voice-control-group label {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+.voice-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.8);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+}
+
+.voice-btn:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(24, 36, 62, 0.92);
+}
+
+.voice-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voice-btn-ptt {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.14);
+  color: #E0F2FE;
+}
+
+.voice-btn-ptt.is-active {
+  border-color: rgba(46, 229, 157, 0.8);
+  background: rgba(46, 229, 157, 0.22);
+  color: #ECFDF5;
+}
+
+.voice-btn-interrupt {
+  border-color: rgba(251, 113, 133, 0.48);
+  background: rgba(251, 113, 133, 0.12);
+  color: #FFE4E6;
+}
+
+.voice-btn-toggle.is-on {
+  border-color: rgba(46, 229, 157, 0.6);
+  background: rgba(46, 229, 157, 0.15);
+  color: #A7F3D0;
+}
+
+.voice-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 390px;
+  overflow-y: auto;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(5, 8, 16, 0.62);
+  margin-bottom: 1rem;
+}
+
+.voice-msg {
+  padding: 0.8rem 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(15, 23, 42, 0.78);
+}
+
+.voice-msg-user {
+  align-self: flex-end;
+  max-width: 85%;
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(14, 116, 144, 0.22);
+}
+
+.voice-msg-agent {
+  align-self: flex-start;
+  max-width: 90%;
+  border-color: rgba(167, 139, 250, 0.28);
+}
+
+.voice-msg-handoff {
+  border-color: rgba(245, 196, 81, 0.45);
+  background: rgba(245, 196, 81, 0.08);
+}
+
+.voice-msg-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.voice-msg-meta strong {
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.voice-msg p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.voice-confirm-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 176, 32, 0.55);
+  background: rgba(255, 176, 32, 0.12);
+  margin-bottom: 0.9rem;
+}
+
+.voice-text-fallback {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.voice-text-fallback input {
+  flex: 1;
+}
+
+.voice-agent-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 0.75rem;
+  max-height: 620px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.voice-agent-tile {
+  text-align: left;
+  padding: 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(10, 16, 29, 0.72);
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.15s ease, background 0.18s ease;
+}
+
+.voice-agent-tile:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-1px);
+}
+
+.voice-agent-tile.is-selected {
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.voice-agent-tile.is-speaking {
+  border-color: rgba(46, 229, 157, 0.85);
+  background: rgba(46, 229, 157, 0.12);
+  box-shadow: 0 0 20px rgba(46, 229, 157, 0.18);
+}
+
+.voice-agent-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.voice-agent-tile-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+}
+
+.voice-agent-tile-role {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin: 0 0 0.45rem;
+  line-height: 1.35;
+}
+
+.voice-agent-tile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.voice-chip-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+}
+
+.voice-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.voice-starter-btn {
+  font-size: 0.76rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(56, 189, 248, 0.08);
+  color: #BAE6FD;
+  cursor: pointer;
+}
+
+.voice-starter-btn:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(56, 189, 248, 0.16);
+}
+
+/* Global Floating Voice Dock (Bottom-Left so it never overlaps 3D Estate on Bottom-Right) */
+.voice-floating-dock {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 68;
+  max-width: min(410px, calc(100vw - 2rem));
+}
+
+.voice-dock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 50px;
+  padding: 0.35rem 0.55rem 0.35rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(8, 13, 24, 0.92);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+}
+
+.voice-dock-pill.is-speaking {
+  border-color: rgba(46, 229, 157, 0.8);
+}
+
+.voice-dock-panel {
+  width: min(400px, calc(100vw - 2rem));
+  padding: 1rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(8, 13, 24, 0.96);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.voice-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.voice-dock-transcript {
+  max-height: 170px;
+  overflow-y: auto;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  background: rgba(5, 8, 16, 0.6);
+  border-radius: 0.75rem;
+  padding: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+@media (max-width: 960px) {
+  .voice-floating-dock {
+    bottom: 4.75rem;
+    left: 0.75rem;
+  }
+}
+
+.voice-benchmark-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.voice-benchmark-table th,
+.voice-benchmark-table td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  text-align: left;
+}
+
+.voice-benchmark-table th {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}

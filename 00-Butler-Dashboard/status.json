@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-01T12:53:00-05:00",
-  "note": "Estate server is running on http://localhost:8080 with OllamaLocalBridge (qwen3.5:latest via /api/chat).",
+  "updated_at": "2026-12-09T07:30:13-05:00",
+  "note": "Command Hub rebuilt on shell.js shared layout. Floating 3D estate expand/collapse verified working. Zero console errors.",
   "agents": {
     "mooji": {
       "name": "Mooji",
       "role": "Main Butler & Chief of Staff",
-      "status": "idle",
-      "last_task": "Resized the hero script title to keep its J and M visible across screen widths",
-      "last_note": "[[00-Butler-Dashboard/jewel-mae-rsvp]]",
-      "timestamp": "2026-12-01T12:53:00-05:00"
+      "status": "active",
+      "last_task": "Added Mooji as the 20th Taglish voice identity (distinct butler voice), wired the Mooji room into /api/chat, and enabled Taglish + read-only vault grounding for room chat",
+      "last_note": "[[00-Butler-Dashboard/voice.html]]",
+      "timestamp": "2026-12-09T07:30:13-05:00"
     },
     "cook": {
       "name": "Remy",
@@ -46,17 +46,17 @@
       "name": "Turing",
       "role": "Code Expert & Lead Programmer",
       "status": "active",
-      "last_task": "Deployed Lively Simulation Engine v2.1 with waypoint walking, barbell presses, and billboard badges",
-      "last_note": "[[00-Butler-Dashboard/estate3d.js]]",
-      "timestamp": "2026-11-16T08:48:00-05:00"
+      "last_task": "Built centralized Taglish voice backend (voice_registry.py, voice_engine.py, voice_providers.py) and Voice Hub UI for all 19 estate agents",
+      "last_note": "[[00-Butler-Dashboard/voice-console.js]]",
+      "timestamp": "2026-12-08T07:05:00-05:00"
     },
     "ui-designer": {
       "name": "Iris",
       "role": "UI/UX Designer & Visual Architect",
-      "status": "idle",
-      "last_task": "Completed Visual Architecture & Character Design Spec for 'Argos: Hari sa Propesiya' Ch. 1",
-      "last_note": "[[04-Dev-and-Design/argos-hari-sa-propesiya-visual-spec]]",
-      "timestamp": "2026-11-26T15:35:40-05:00"
+      "status": "active",
+      "last_task": "Designed Cryo-Luxe Obsidian Glass system: Space Grotesk / Plus Jakarta Sans type scale, disciplined cyan-gold-emerald palette, glass cards, floating 3D estate states, spotlight grid",
+      "last_note": "[[00-Butler-Dashboard/style.css]]",
+      "timestamp": "2026-12-09T07:25:22-05:00"
     },
     "system-administrator": {
       "name": "Argus",
@@ -118,9 +118,9 @@
       "name": "Hermes",
       "role": "Executive Mail Secretary & Inbox Manager",
       "status": "idle",
-      "last_task": "Enjoying breakfast with Remy at Culinary Pavilion, heading to Atlas for circuit training",
-      "last_note": "[[07-Inbox-and-Mail/daily_inbox_check.ps1]]",
-      "timestamp": "2026-11-16T08:42:30-05:00"
+      "last_task": "Awaiting next scheduled digest (7:00 AM ET)",
+      "last_note": "[[07-Inbox-and-Mail/daily-inbox-digest-2026-12-08]]",
+      "timestamp": "2026-12-09T07:25:22-05:00"
     },
     "travel-buddy": {
       "name": "Marco",

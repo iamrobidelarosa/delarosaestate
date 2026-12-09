@@ -3,22 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080B11" />
+  <meta name="theme-color" content="#050810" />
   <title>Sterling’s Finance Room — Dela Rosa Residence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="sterling.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3.0" />
+  <link rel="stylesheet" href="sterling.css?v=3.0" />
 </head>
-<body class="sterling-page">
-  <header class="sterling-topbar">
-    <a class="sterling-brand" href="index.html">
-      <span class="sterling-brand-mark" aria-hidden="true">⌂</span>
-      <span>Dela Rosa Residence</span>
-    </a>
-    <a class="dashboard-action-button" href="index.html">← Estate dashboard</a>
-  </header>
+<body class="sterling-page" data-page="sterling" data-agent-id="financial-advisor">
+  <div id="shell-topbar"></div>
 
   <main class="sterling-main">
     <section class="sterling-hero" aria-labelledby="sterling-title">
@@ -99,6 +93,7 @@
     <span>Finance room · Browser-local notes</span>
   </footer>
 
+  <script src="shell.js?v=3.0"></script>
   <script src="sterling.js"></script>
 </body>
 </html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050810" />
+  <title>Daily Dispatch &amp; Mail — Dela Rosa Residence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css?v=3.0" />
+</head>
+<body data-page="briefing" data-show-sync="true" data-estate3d="true">
+
+  <div id="shell-topbar"></div>
+
+  <main class="command-main">
+
+    <!-- Daily Dispatch Section -->
+    <section id="daily-notifications" aria-labelledby="daily-notifications-title" class="glass-panel daily-notifications-panel">
+      <div class="glass-panel-beam" aria-hidden="true"></div>
+      <header class="section-header-row">
+        <div>
+          <span class="section-eyebrow">🔔 Daily Dispatch</span>
+          <h1 id="daily-notifications-title" class="section-title">Morning Briefing &amp; Household Guidance</h1>
+          <p id="daily-notifications-date" class="section-subtitle">Loading today’s household preview…</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="daily-notifications-count" class="notification-count-badge">Loading updates</span>
+          <span id="daily-notifications-updated" class="font-mono text-[11px] text-[#7C8EA6]"></span>
+          <button id="btn-clear-notifications" type="button" class="dashboard-action-button" aria-controls="daily-notifications-grid">
+            Clear previews
+          </button>
+          <button id="btn-restore-notifications" type="button" class="dashboard-action-button" aria-controls="daily-notifications-grid" hidden>
+            Restore previews
+          </button>
+        </div>
+      </header>
+
+      <div id="daily-notifications-error" class="notification-error" role="status" aria-live="polite" hidden></div>
+      <p id="daily-notifications-storage-warning" class="notification-storage-warning" role="status" aria-live="polite" hidden></p>
+      <p id="daily-notifications-clear-status" class="sr-only" role="status" aria-live="polite"></p>
+
+      <div id="daily-notifications-grid" class="daily-notifications-grid">
+        <div class="notification-loading">Loading daily bread, food, and exercise previews…</div>
+      </div>
+
+      <p class="mt-5 text-xs leading-relaxed text-[#7C8EA6]">
+        Clear previews only hides them on this dashboard; the source feed stays unchanged. Food and exercise previews are general starting points; adapt them for your needs and any professional guidance.
+      </p>
+    </section>
+
+    <!-- Full Hermes Inbox Triage Section -->
+    <section id="inbox-panel" aria-labelledby="inbox-title" class="glass-panel">
+      <div class="glass-panel-beam" aria-hidden="true"></div>
+      <header class="section-header-row">
+        <div>
+          <span class="section-eyebrow">✉️ Hermes · Inbox</span>
+          <h2 id="inbox-title" class="section-title">Latest Mail Triage</h2>
+          <p id="inbox-subtitle" class="section-subtitle">Reading the inbox…</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="inbox-count" class="notification-count-badge">—</span>
+          <span id="inbox-updated" class="font-mono text-[11px] text-[#7C8EA6]"></span>
+          <button id="btn-inbox-refresh" type="button" class="cryo-btn cryo-btn-primary" aria-controls="inbox-list">
+            ↻ Refresh Mail
+          </button>
+        </div>
+      </header>
+
+      <div class="inbox-toolbar">
+        <div class="preview-tabs mb-0" role="group" aria-label="Filter inbox messages">
+          <button type="button" class="preview-tab-btn is-active" data-inbox-filter="all">All Messages</button>
+          <button type="button" class="preview-tab-btn" data-inbox-filter="unread">Unread Only</button>
+        </div>
+        <div class="w-full sm:w-auto sm:min-w-[260px]">
+          <label class="sr-only" for="inbox-search">Search mail by sender or subject</label>
+          <input id="inbox-search" type="search" class="dashboard-control-input" placeholder="Filter sender or subject…" autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="inbox-error" class="notification-error" role="status" aria-live="polite" hidden></div>
+      <ul id="inbox-list" class="inbox-list">
+        <li class="notification-loading">Loading messages…</li>
+      </ul>
+
+      <p class="mt-5 text-xs leading-relaxed text-[#7C8EA6]">
+        Read-only preview straight from Gmail. Nothing is opened, flagged, or marked read from this dashboard.
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="command-footer">
+    <div class="command-footer-inner">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[#38BDF8] font-semibold">[VAULT: My-Obsidian-Vault]</span>
+        <span>·</span>
+        <span id="connection-pill" class="inline-flex items-center gap-1.5 text-[#2EE59D]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2EE59D]"></span>
+          <span>Online</span>
+        </span>
+      </div>
+      <div>Daily Dispatch &amp; Communications Hub · Dela Rosa Estate</div>
+    </div>
+  </footer>
+
+  <div id="shell-estate3d"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="shell.js?v=3.0"></script>
+  <script src="estate3d.js?v=3.0"></script>
+  <script src="app.js?v=3.0"></script>
+</body>
+</html>
